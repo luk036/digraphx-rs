@@ -72,6 +72,18 @@ impl CssWeight {
         CssWeight::new(delay, 0.0)
     }
 
+    /// PROP column: `(cost, time)`.
+    #[inline]
+    pub fn prop(cost: f64, time: f64) -> Self {
+        CssWeight::new(cost, time)
+    }
+
+    /// C-PROP column: `(mu, sigma)`.
+    #[inline]
+    pub fn cprop(mu: f64, sigma: f64) -> Self {
+        CssWeight::new(mu, sigma)
+    }
+
     /// The optimal ratio as a plain `f64`.
     #[inline]
     pub fn ratio(&self) -> f64 {
@@ -191,6 +203,54 @@ where
     let cycle = css_ratio(gra, dist, tcp);
     tcp.value = -tcp.value;
     cycle
+}
+
+/// EVEN objective: maximum uniform slack.
+///
+/// Edges are built with [`CssWeight::even`]: a pass-through edge contributes
+/// delay but no slack, so its time column is zero.
+pub fn even<G>(
+    gra: &G,
+    dist: &mut HashMap<G::Node, CssWeight>,
+    beta: &mut CssWeight,
+) -> Vec<CssWeight>
+where
+    G: Graph<Weight = CssWeight>,
+    G::Node: Copy + Eq + Hash,
+{
+    css_ratio(gra, dist, beta)
+}
+
+/// PROP objective: variance-proportional slack.
+///
+/// Edges are built with [`CssWeight::prop`] and carry a `(cost, time)` column
+/// pair.
+pub fn prop<G>(
+    gra: &G,
+    dist: &mut HashMap<G::Node, CssWeight>,
+    beta: &mut CssWeight,
+) -> Vec<CssWeight>
+where
+    G: Graph<Weight = CssWeight>,
+    G::Node: Copy + Eq + Hash,
+{
+    css_ratio(gra, dist, beta)
+}
+
+/// C-PROP objective: minimum cost-to-time ratio.
+///
+/// Edges are built with [`CssWeight::cprop`] and carry a `(mu, sigma)` column
+/// pair. C-PROP reduces to EVEN when all `sigma` are equal.
+pub fn cprop<G>(
+    gra: &G,
+    dist: &mut HashMap<G::Node, CssWeight>,
+    beta: &mut CssWeight,
+) -> Vec<CssWeight>
+where
+    G: Graph<Weight = CssWeight>,
+    G::Node: Copy + Eq + Hash,
+{
+    css_ratio(gra, dist, beta)
 }
 
 #[cfg(test)]

@@ -11,8 +11,12 @@ Network optimization algorithms in Rust.
 
 - **Bellman-Ford** - Shortest path algorithm with support for negative edge weights
 - **Negative Cycle Detection** - Find and report cycles with negative total weight
-- **Parametric Algorithms** - Maximum cycle ratio and related optimization problems
+- **Parametric Algorithms** - Maximum/minimum parametric cycle ratio and related optimization problems
+- **Minimum Cycle Ratio** - Minimum cost-to-time ratio cycle with a callback-based `(cost, time)` interface
+- **Clock Skew Scheduling** - Minimum clock period, EVEN, PROP, and C-PROP objectives
+- **Min-Cost Flow** - Cycle-cancelling min-cost flow descent
 - **Howard's Algorithm** - Efficient negative cycle detection for large graphs
+- **CSR Fast Path** - Cache-friendly `CSRGraph` with warm-started Howard and parametric search
 
 ## 🛠️ Installation
 

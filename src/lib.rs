@@ -29,8 +29,11 @@
 //! ```
 
 pub mod css;
+pub mod fast;
 pub mod map_adapter;
 pub mod mcf;
+pub mod min_cycle_ratio;
+pub mod min_parametric;
 pub mod neg_cycle;
 pub mod neg_cycle_q;
 pub mod parametric;
@@ -941,9 +944,13 @@ impl<T: num::Integer + Clone> Zero for num::rational::Ratio<T> {
 
 pub use neg_cycle::NegCycleFinder;
 pub use neg_cycle_q::NegCycleFinderQ;
-pub use parametric::{MaxParametricSolver, ParametricAPI};
+pub use parametric::{max_parametric, CallbackAPI, MaxParametricSolver, ParametricAPI};
 
-pub use css::{css_ratio, min_clock_period, CssWeight};
+pub use min_parametric::{min_parametric, MinParametricAPI, MinParametricSolver};
+
+pub use min_cycle_ratio::{min_cycle_ratio, CostTimeAPI, CostTimeRatio, MinCycleRatioSolver};
+
+pub use css::{cprop, css_ratio, even, min_clock_period, prop, CssWeight};
 
 /// Cycle type: a sequence of node IDs.
 pub type Cycle<N> = Vec<N>;

@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `min_cycle_ratio` module: `CostTimeAPI`, `MinCycleRatioSolver`, the
+  `CostTimeRatio` trait, and the `min_cycle_ratio` free function (port of
+  `digraphx/min_cycle_ratio.hpp`).
+- `min_parametric` module: `MinParametricAPI`, `MinParametricSolver`, and the
+  `min_parametric` free function with alternating predecessor/successor
+  relaxation (port of `digraphx/min_parametric_q.hpp`).
+- `max_parametric` free function and `CallbackAPI` adapter in `parametric`
+  (port of `digraphx/parametric.hpp`).
+- CSS objective wrappers `even`, `prop`, and `cprop`, plus `CssWeight::prop`
+  and `CssWeight::cprop` constructors (port of `digraphx/css.hpp`).
+- `fast` module (port of the `digraphx-fast` C++ project):
+  - `fast::CSRGraph` and `fast::Builder` compressed sparse row storage;
+  - `fast::NegCycleFinder` with `howard`, `howard_warm`, and edge-index
+    callbacks / `max_cycles`;
+  - `fast::max_parametric` (warm-started parametric search);
+  - `fast::min_cycle_ratio`.
 ### Changed
 
 ### Deprecated

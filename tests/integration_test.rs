@@ -94,3 +94,76 @@ fn test_complex_graph_multiple_components() {
     let mut dist: HashMap<i32, f64> = [(0, 0.0), (1, 0.0), (2, 0.0), (3, 0.0)].into();
     assert!(!has_neg_cycle(&mut ncf, &mut dist));
 }
+
+// ---------------------------------------------------------------------------
+// Ports of the C++ digraphx-cpp / digraphx-fast public surface
+// ---------------------------------------------------------------------------
+
+#[test]
+fn test_min_cycle_ratio_integration() {
+    let graph = graph_from_edges(&[(0u32, 1u32, 5.0f64), (1, 0, 1.0)]);
+    let mut dist: HashMap<u32, f64> = [(0, 0.0), (1, 0.0)].into();
+    let mut r = 100.0;
+    let cycle = digraphx_rs::min_cycle_ratio(&graph, &mut r, |w| *w, |_| 2.0, &mut dist);
+    assert!(!cycle.is_empty());
+    assert!((r - 1.5).abs() < 1e-9);
+}
+
+#[test]
+fn test_min_parametric_integration() {
+    let graph = graph_from_edges(&[(0u32, 1u32, 1.0f64), (1, 2, 1.0), (2, 0, 1.0)]);
+    let mut dist: HashMap<u32, f64> = [(0, 0.0), (1, 0.0), (2, 0.0)].into();
+    let (ratio, _cycle) = digraphx_rs::min_parametric(
+        &graph,
+        0.0,
+        |r: &f64, w: &f64| *r - *w,
+        |c: &[f64]| c.iter().sum::<f64>() / c.len() as f64,
+        &mut dist,
+        |_, _| true,
+        false,
+    );
+    assert!((ratio - 1.0).abs() < 1e-9);
+}
+
+#[test]
+fn test_css_objectives_integration() {
+    use digraphx_rs::css::CssWeight;
+    use digraphx_rs::Zero;
+
+    let graph = graph_from_edges(&[
+        (0u32, 1u32, CssWeight::cprop(4.0, 1.0)),
+        (1, 0, CssWeight::cprop(2.0, 1.0)),
+    ]);
+    let mut dist: HashMap<u32, CssWeight> = [(0, CssWeight::zero()), (1, CssWeight::zero())].into();
+    let mut beta = CssWeight {
+        value: 1.0e6,
+        cost: 0.0,
+        time: 0.0,
+    };
+    let cycle = digraphx_rs::cprop(&graph, &mut dist, &mut beta);
+    assert!(!cycle.is_empty());
+    assert!((beta.ratio() - 3.0).abs() < 1e-9);
+}
+
+#[test]
+fn test_fast_csr_pipeline() {
+    use digraphx_rs::fast::{min_cycle_ratio, CSRGraph};
+
+    let mut builder = CSRGraph::<f64>::builder(2);
+    builder.add_edge(0, 1, 5.0);
+    builder.add_edge(1, 0, 1.0);
+    let graph = builder.build();
+
+    let mut dist = vec![0.0; graph.num_nodes];
+    let mut r = 100.0;
+    let cycle = min_cycle_ratio(
+        &graph,
+        &mut r,
+        |e| graph.weights[e],
+        |_| 1.0,
+        &mut dist,
+        1000,
+    );
+    assert!(!cycle.is_empty());
+    assert!((r - 3.0).abs() < 1e-9);
+}
