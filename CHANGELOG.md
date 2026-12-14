@@ -33,6 +33,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Relaxation passes now re-read the source node's current distance on every
+  edge. The previous cached `du` made a stateful `update_ok` gate observe a
+  stale value, corrupting occupancy counts and (with zero-cost self loops)
+  tripping the negativity debug assertion.
+
 ### Security
 
 ## [0.1.2] - 2025-01-22

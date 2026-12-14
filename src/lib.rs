@@ -641,7 +641,6 @@ where
     let mut idx = 0usize;
     let mut changed = false;
     for utx in graph.nodes() {
-        let du = *dist.get(&utx).unwrap_or(&G::Weight::zero());
         for (vtx, w) in graph.neighbors(utx) {
             let weight = if MODE == RELAX_USE {
                 cache.weights[idx]
@@ -653,6 +652,10 @@ where
                 value
             };
             idx += 1;
+            // Re-read the source distance on every edge: an earlier edge in
+            // this pass may already have updated `utx`, and a stateful
+            // `update_ok` gate must see the current value.
+            let du = *dist.get(&utx).unwrap_or(&G::Weight::zero());
             let distance = du + weight;
             let dv = *dist.get(&vtx).unwrap_or(&G::Weight::zero());
             if dv > distance && update_ok(&dv, &distance) {
@@ -721,7 +724,6 @@ where
     let mut idx = 0usize;
     let mut changed = false;
     for utx in graph.nodes() {
-        let du = *dist.get(&utx).unwrap_or(&G::Weight::zero());
         for (vtx, w) in graph.neighbors(utx) {
             let weight = if MODE == RELAX_USE {
                 cache.weights[idx]
@@ -733,6 +735,10 @@ where
                 value
             };
             idx += 1;
+            // Re-read the source distance on every edge: an earlier edge in
+            // this pass may already have updated `utx`, and a stateful
+            // `update_ok` gate must see the current value.
+            let du = *dist.get(&utx).unwrap_or(&G::Weight::zero());
             let distance = *dist.get(&vtx).unwrap_or(&G::Weight::zero()) - weight;
             if du < distance && update_ok(&du, &distance) {
                 dist.insert(utx, distance);

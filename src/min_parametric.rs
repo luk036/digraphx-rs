@@ -262,4 +262,56 @@ mod tests {
         assert!((r - 1.0).abs() < 1e-9, "r = {r}");
         assert!(!cycle.is_empty());
     }
+
+    #[test]
+    fn test_zero_cost_self_loop_does_not_poison_the_policy_graph() {
+        // A zero-cost self loop must not be installed as the policy edge after
+        // the node distance was already improved on an earlier edge. With the
+        // old stale-`du` relaxation the self loop looked improving, entered
+        // the policy graph, and tripped the negativity debug assertion.
+        let graph = graph_from_edges(&[
+            (0u32, 0u32, 0.0f64),
+            (0, 1, 1.0),
+            (1, 1, 0.0),
+            (1, 2, 1.0),
+            (2, 2, 0.0),
+            (2, 0, 1.0),
+        ]);
+        let mut dist: HashMap<u32, f64> = [(0, 0.0), (1, 0.0), (2, 0.0)].into();
+        let api = CallbackAPI::new(|r: &f64, w: &f64| *r - *w, mean_ratio as fn(&[f64]) -> f64);
+        let mut solver = MinParametricSolver::new(&graph, api);
+        let mut ratio = 0.0;
+        let (r, _cycle) = solver.run(&mut dist, &mut ratio, |_, _| true, false);
+        assert!((r - 1.0).abs() < 1e-9, "r = {r}");
+    }
+
+    #[test]
+    fn test_stateful_gate_sees_the_current_source_distance() {
+        // The gate records the old distance it is shown. A stale relaxation
+        // would replay an old value after the same node was improved earlier
+        // in the pass.
+        use std::cell::RefCell;
+        use std::rc::Rc;
+
+        let graph =
+            graph_from_edges(&[(0u32, 1u32, 1.0f64), (0, 2, 2.0), (1, 2, 1.0), (2, 0, 1.0)]);
+        let mut dist: HashMap<u32, f64> = [(0, 0.0), (1, 0.0), (2, 0.0)].into();
+        let seen = Rc::new(RefCell::new(Vec::new()));
+        let seen_gate = Rc::clone(&seen);
+        let api = CallbackAPI::new(|r: &f64, w: &f64| *r - *w, mean_ratio as fn(&[f64]) -> f64);
+        let mut solver = MinParametricSolver::new(&graph, api);
+        let mut ratio = 0.0;
+        let (r, _cycle) = solver.run(
+            &mut dist,
+            &mut ratio,
+            move |old: &f64, _new: &f64| {
+                seen_gate.borrow_mut().push(*old);
+                true
+            },
+            false,
+        );
+        // No gate observation may be below the initial zero distance.
+        assert!(seen.borrow().iter().all(|old| *old >= 0.0));
+        assert!(r >= 0.0);
+    }
 }
